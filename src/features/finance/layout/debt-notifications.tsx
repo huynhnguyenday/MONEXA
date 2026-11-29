@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon as Icon } from '@fortawesome/react-fontawesome';
-import { faBell, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faCheckDouble, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import PushNotificationSettings from '../components/push-notification-settings';
 import NotificationBody from '../components/notification-body';
 import { useNotificationFeed } from '../hooks/use-notification-feed';
@@ -119,14 +119,6 @@ export default function DebtNotifications({ ready }: { ready: boolean }) {
                       <span>
                         <NotificationBody body={item.body} />
                       </span>
-                      <small>
-                        <time dateTime={item.receivedAt}>
-                          {new Date(item.receivedAt).toLocaleString('vi-VN', {
-                            timeZone: 'Asia/Ho_Chi_Minh',
-                          })}
-                        </time>{' '}
-                        · {item.read ? 'Đã đọc' : 'Chưa đọc'}
-                      </small>
                     </button>
                     <div className="notification-item-actions">
                       <button
@@ -145,6 +137,23 @@ export default function DebtNotifications({ ready }: { ready: boolean }) {
                         </span>
                       </button>
                     </div>
+                    <small className="notification-metadata">
+                      <time dateTime={item.receivedAt}>
+                        {new Date(item.receivedAt).toLocaleString('vi-VN', {
+                          timeZone: 'Asia/Ho_Chi_Minh',
+                        })}
+                      </time>
+                      <span className="notification-read-status">
+                        {item.read ? 'Đã đọc' : 'Chưa đọc'}
+                        {item.read && (
+                          <Icon
+                            icon={faCheckDouble}
+                            className="notification-read-check"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
+                    </small>
                   </li>
                 ))}
               </ul>

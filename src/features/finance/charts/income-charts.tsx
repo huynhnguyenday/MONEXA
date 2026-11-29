@@ -1,6 +1,9 @@
 'use client';
 import './workspace-gesture-plugin';
 import { Line } from 'react-chartjs-2';
+import { useCallback, useEffect, useState } from 'react';
+import ExpenseChartTooltip, { type ExpenseChartSelection } from './expense-chart-tooltip';
+import { inspectionEvents } from './chart-inspection';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -24,7 +27,7 @@ const options: ChartOptions<'line'> = {
   interaction: { mode: 'index', intersect: false },
   plugins: {
     legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, font: { size: 11 } } },
-    tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(Number(c.raw))}` } },
+    tooltip: { enabled: false },
   },
   scales: {
     x: {
@@ -57,6 +60,9 @@ export default function IncomeChart({
   year: string;
   kind: number;
 }) {
+  const [selection, setSelection] = useState<ExpenseChartSelection | null>(null);
+  const close = useCallback(() => setSelection(null), []);
+  useEffect(close, [data, year, kind, close]);
   const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
   const source = (method: 'cash' | 'bank') =>
     months.map((month) =>
@@ -106,6 +112,41 @@ export default function IncomeChart({
       backgroundColor: '#d97706',
       borderRadius: 4,
     });
+  const chartOptions: ChartOptions<'line'> = {
+    ...options,
+    ...inspectionEvents((point, chart, hover) => {
+      const month = months[point.index];
+      if (!month) return;
+      const rect = chart.canvas.getBoundingClientRect();
+      const title = `${allocationChartLabels[kind]} · tháng ${month.slice(5)}/${year}`;
+      const next: ExpenseChartSelection = {
+        title,
+        detailLabel: title,
+        x: rect.left + point.element.x,
+        y: rect.top + point.element.y,
+        anchor: chart.canvas,
+        hover,
+        items: [],
+        hideDetails: true,
+        totalLabel: kind === 0 ? 'Tổng gửi tiết kiệm' : 'Tổng cấp ngân sách',
+        totalAmount: datasets
+          .slice(0, 2)
+          .reduce((sum, series) => sum + series.data[point.index], 0),
+        metrics: datasets.map((series) => ({
+          label: series.label,
+          value: money(series.data[point.index]),
+        })),
+      };
+      setSelection((previous) =>
+        previous?.title === title &&
+        previous.x === next.x &&
+        previous.y === next.y &&
+        previous.hover === hover
+          ? previous
+          : next,
+      );
+    }),
+  };
   return (
     <article className="card income-chart" aria-label={`Biểu đồ ${allocationChartLabels[kind]}`}>
       <div className="income-chart-heading">
@@ -113,7 +154,7 @@ export default function IncomeChart({
       </div>
       <div className="income-chart-canvas">
         <Line
-          options={options}
+          options={chartOptions}
           data={{
             labels: months.map((m) => `T${Number(m.slice(5))}`),
             datasets: datasets.map((series) => ({
@@ -132,6 +173,7 @@ export default function IncomeChart({
           aria-label={`Biểu đồ đường ${allocationChartLabels[kind]} từng tháng năm ${year}, đơn vị VND`}
         />
       </div>
+      {selection && <ExpenseChartTooltip selection={selection} close={close} />}
     </article>
   );
 }

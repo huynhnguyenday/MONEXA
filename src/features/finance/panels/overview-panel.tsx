@@ -53,13 +53,17 @@ function TooltipStat({
   label,
   value,
   highlight = false,
+  lightning = false,
 }: {
   label: string;
   value: string;
   highlight?: boolean;
+  lightning?: boolean;
 }) {
   return (
-    <div className={`finance-tooltip-stat${highlight ? ' finance-tooltip-stat-highlight' : ''}`}>
+    <div
+      className={`finance-tooltip-stat${highlight ? ' finance-tooltip-stat-highlight' : ''}${lightning ? ' finance-tooltip-stat-lightning' : ''}`}
+    >
       <span>{label}</span>
       <b>{value}</b>
     </div>
@@ -192,6 +196,7 @@ export default function OverviewPanel({
                     label="Thực tế sau khi trừ nợ"
                     value={money(cashStats.actual)}
                     highlight
+                    lightning
                   />
                 </div>
               }

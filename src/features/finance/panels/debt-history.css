@@ -268,8 +268,8 @@ html:root .compact-layout .debt-history-screen > .compact-debt-card {
     justify-self: center;
     width: min(100%, calc(66.667% + 60px));
     margin: 4px 0 12px;
-    height: 1px;
-    background: #94a3b8;
+    height: 0;
+    border-top: 1px solid #94a3b8;
   }
   .debt-history-heading {
     font-size: 13px;

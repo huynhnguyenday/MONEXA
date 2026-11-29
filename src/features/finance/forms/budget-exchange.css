@@ -14,6 +14,8 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  /* The form/history owns scrolling; avoid a second native scrollbar here. */
+  overflow: visible;
 }
 .budget-exchange {
   display: flex;
@@ -160,17 +162,30 @@
   font-weight: 700;
 }
 .exchange-history {
+  position: relative;
+  /* Reserve the side lane inside the dialog body's scroll boundary. */
+  padding-right: 10px;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
 .exchange-history-rows {
+  position: relative;
+  isolation: isolate;
+  background: #fff;
+  width: 100%;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
+}
+.exchange-history-rows::-webkit-scrollbar {
+  display: none;
+}
+.exchange-history > .finance-scrollbar-indicator {
+  right: 0;
 }
 .exchange-history-rows:focus-visible {
   outline: 2px solid #1d4ed8;
@@ -181,25 +196,51 @@
   padding: 0;
   margin: 0;
 }
+.exchange-history .expense-day-group {
+  margin-bottom: 14px;
+}
+.exchange-history .expense-day-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 10px 12px;
+  background: #fff;
+  box-shadow: 0 -2px 0 #fff;
+  color: #142d4e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.exchange-history .expense-day-card {
+  padding: 0 10px;
+  border-radius: 16px;
+  background: #eff6ff;
+}
+.exchange-history li + li {
+  background-image: linear-gradient(#94a3b8, #94a3b8);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: min(100%, calc(66.667% + 60px)) 1.333px;
+}
 .exchange-history li {
+  padding: 12px;
+  color: #1d4ed8;
   min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid #dce5f1;
   font-size: 13px;
 }
-.exchange-history li div {
-  display: grid;
-  gap: 4px;
-}
-.exchange-history time {
-  color: #64748b;
-  font-size: 12px;
+.exchange-history li > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .exchange-history li > b {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 360px) {
   .exchange-history li,

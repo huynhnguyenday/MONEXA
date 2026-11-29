@@ -63,7 +63,8 @@ export default function GroupBreakdownChart({
   useEffect(() => {
     setPage(0);
   }, [period]);
-  const pageSize = Math.max(1, Math.floor((width - 54) / 42));
+  const pageSize =
+    kind === 'expense' ? Math.max(1, allTotals.length) : Math.max(1, Math.floor((width - 54) / 42));
   const pageCount = Math.max(1, Math.ceil(allTotals.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const totals = allTotals.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
@@ -182,64 +183,83 @@ export default function GroupBreakdownChart({
         {picker}
       </div>
       <div
-        className="category-chart"
-        data-axis-labels={kind === 'debt' ? 'source-logos' : 'icons'}
+        className={`category-chart-scroll${kind === 'expense' ? ' category-chart-scroll-expense' : ''}`}
         ref={ref}
-        role="img"
-        aria-label={`${title}, ${periodLabel}. Tổng: ${money(allTotals.reduce((sum, group) => sum + group.amount, 0))}`}
+        tabIndex={kind === 'expense' ? 0 : undefined}
+        role={kind === 'expense' ? 'region' : undefined}
+        aria-label={kind === 'expense' ? 'Biểu đồ danh mục, cuộn ngang để xem thêm' : undefined}
+        onKeyDown={(event) => {
+          if (
+            event.currentTarget.scrollWidth > event.currentTarget.clientWidth &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+          )
+            event.stopPropagation();
+        }}
       >
-        {totals.length ? (
-          <Bar
-            plugins={[sourceIconPlugin]}
-            options={options}
-            data={{
-              labels: totals.map((group) => group.name),
-              datasets: [
-                {
-                  label: `Tổng ${noun}`,
-                  data: totals.map((group) => group.amount),
-                  backgroundColor: totals.map((group) => group.color),
-                  borderRadius: 5,
-                  maxBarThickness: 24,
-                  barPercentage: 0.65,
-                  categoryPercentage: 0.85,
-                },
-              ],
-            }}
-          />
-        ) : (
-          <div className="compact-empty">
-            <p>
-              {kind === 'expense'
-                ? 'Chưa có chi tiêu trong kỳ này.'
-                : 'Chưa có công nợ trong kỳ này.'}
-            </p>
-          </div>
-        )}
-        {totals.length > 0 && (
-          <div className="debt-source-axis-icons" ref={sourceIcons} aria-hidden="true">
-            {totals.map((group) => (
-              <span
-                key={group.id}
-                data-source-axis-icon
-                title={group.name}
-                style={{ color: group.color }}
-              >
-                {kind === 'debt' ? (
-                  <DebtSourceIcon icon={(group.icon as DebtSource['icon']) || 'person'} />
-                ) : (
-                  <CategoryIcon
-                    category={{
-                      icon: (group.icon as Category['icon']) || 'receipt',
-                      customIconId: group.customIconId,
-                    }}
-                    assets={customIcons}
-                  />
-                )}
-              </span>
-            ))}
-          </div>
-        )}
+        <div
+          className="category-chart"
+          style={
+            kind === 'expense'
+              ? { minWidth: Math.max(width, allTotals.length * 28 + 54) }
+              : undefined
+          }
+          data-axis-labels={kind === 'debt' ? 'source-logos' : 'icons'}
+          role="img"
+          aria-label={`${title}, ${periodLabel}. Tổng: ${money(allTotals.reduce((sum, group) => sum + group.amount, 0))}`}
+        >
+          {totals.length ? (
+            <Bar
+              plugins={[sourceIconPlugin]}
+              options={options}
+              data={{
+                labels: totals.map((group) => group.name),
+                datasets: [
+                  {
+                    label: `Tổng ${noun}`,
+                    data: totals.map((group) => group.amount),
+                    backgroundColor: totals.map((group) => group.color),
+                    borderRadius: 5,
+                    maxBarThickness: 24,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.85,
+                  },
+                ],
+              }}
+            />
+          ) : (
+            <div className="compact-empty">
+              <p>
+                {kind === 'expense'
+                  ? 'Chưa có chi tiêu trong kỳ này.'
+                  : 'Chưa có công nợ trong kỳ này.'}
+              </p>
+            </div>
+          )}
+          {totals.length > 0 && (
+            <div className="debt-source-axis-icons" ref={sourceIcons} aria-hidden="true">
+              {totals.map((group) => (
+                <span
+                  key={group.id}
+                  data-source-axis-icon
+                  title={group.name}
+                  style={{ color: group.color }}
+                >
+                  {kind === 'debt' ? (
+                    <DebtSourceIcon icon={(group.icon as DebtSource['icon']) || 'person'} />
+                  ) : (
+                    <CategoryIcon
+                      category={{
+                        icon: (group.icon as Category['icon']) || 'receipt',
+                        customIconId: group.customIconId,
+                      }}
+                      assets={customIcons}
+                    />
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       {pageCount > 1 && (
         <div className="pagination chart-icon-pages" aria-label="Phân trang biểu đồ">

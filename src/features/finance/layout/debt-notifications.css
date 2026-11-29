@@ -465,3 +465,29 @@
     animation: none;
   }
 }
+.notification-panel .notification-read-check {
+  width: 1em;
+  height: 1em;
+  font-size: inherit;
+  color: #16a34a;
+}
+.notification-metadata {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.notification-metadata > time {
+  min-width: 0;
+}
+.notification-read-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: none;
+  white-space: nowrap;
+}

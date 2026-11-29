@@ -1,7 +1,17 @@
 dialog.confirmation-dialog {
   width: min(420px, calc(100vw - 24px));
 }
+.confirmation-dialog .dialog-content {
+  padding: 24px;
+  gap: 16px;
+}
+.confirmation-dialog .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 .confirmation-dialog p {
+  margin: 0;
   font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;

@@ -144,21 +144,30 @@ html:root .compact-layout .workspace-header .header-debt-tabs > button > svg {
     --debt-tab-position: 200%;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 1023px) {
   html:root .compact-layout .workspace-header .workspace-icon-tabs {
-    width: calc(34px * var(--tab-count, 2) + 6px);
+    width: clamp(100px, calc(100vw - 244px), 160px);
   }
-}
-@media (max-width: 360px) {
+  html:root .compact-layout .workspace-header .workspace-icon-tabs[data-tab-count='3'] {
+    width: 190px;
+    order: 1;
+  }
+  html:root .compact-layout .workspace-header:has(.workspace-icon-tabs[data-tab-count='2']) {
+    gap: 4px;
+  }
   html:root
     .compact-layout
-    .workspace-header:has(.workspace-icon-tabs[data-tab-count='3'])
-    .header-center
+    .workspace-header:has(.workspace-icon-tabs[data-tab-count='2'])
     .month-picker-button {
     width: 80px;
     padding-inline: 3px;
     gap: 2px;
     font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  html:root .compact-layout .workspace-header .workspace-icon-tabs[data-tab-count='3'] {
+    width: 164px;
   }
 }
 html:root .compact-layout .workspace-header .workspace-icon-tabs > button > svg {

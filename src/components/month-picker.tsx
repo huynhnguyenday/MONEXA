@@ -1,5 +1,6 @@
 'use client';
 import { forwardRef } from 'react';
+import { shift } from '@floating-ui/react';
 import DatePicker from 'react-datepicker';
 import { vi } from 'date-fns/locale';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -45,6 +46,9 @@ export default function MonthPicker({
         dateFormat={compact ? 'MM/yyyy' : "'Tháng' MM/yyyy"}
         customInput={<MonthButton />}
         popperPlacement="bottom"
+        popperClassName="month-picker-popper"
+        popperModifiers={[shift({ padding: 12, crossAxis: true })]}
+        popperProps={{ strategy: 'fixed' }}
         previousYearAriaLabel="Năm trước"
         nextYearAriaLabel="Năm sau"
         previousYearButtonLabel="Năm trước"

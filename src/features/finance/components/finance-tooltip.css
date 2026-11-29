@@ -97,3 +97,41 @@
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
+.finance-tooltip-stat-lightning {
+  position: relative;
+  border-color: #60a5fa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: inset(0 round 10px)) {
+    .finance-tooltip-stat-lightning::before,
+    .finance-tooltip-stat-lightning::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 16px;
+      height: 3px;
+      border-radius: 999px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #38bdf8 55%, #fff);
+      box-shadow:
+        0 0 4px #38bdf8,
+        0 0 9px #2563eb;
+      offset-path: inset(0 round 10px);
+      offset-anchor: center;
+      offset-rotate: auto;
+      animation: finance-border-lightning 3s linear infinite;
+    }
+    .finance-tooltip-stat-lightning::after {
+      animation-delay: -1.5s;
+    }
+  }
+}
+@keyframes finance-border-lightning {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
