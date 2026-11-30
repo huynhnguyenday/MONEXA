@@ -1,6 +1,7 @@
 'use client';
 
 import { ChartSkeleton, LoadingSkeleton as Skeleton } from '../components/loading-skeleton';
+import ExpenseHistorySkeleton from '../components/expense-history-skeleton';
 import WorkspaceTabs from '../layout/workspace-tabs';
 import { useWorkspaceCarousel } from '../hooks/use-workspace-carousel';
 import '../layout/workspace-carousel.css';
@@ -54,7 +55,7 @@ export default function OverviewSkeleton() {
                 <Skeleton className="skeleton-heading" />
                 <Skeleton className="skeleton-icon" />
               </div>
-              <ChartSkeleton />
+              <ChartSkeleton kind={chart === 0 ? 'line' : 'bar'} />
             </article>
           ))}
         </section>
@@ -79,19 +80,15 @@ export default function OverviewSkeleton() {
           </article>
           <article className="card expense-panel">
             <div className="panel-heading">
-              <Skeleton className="skeleton-heading" />
-              <Skeleton className="skeleton-search" />
-              <Skeleton className="skeleton-action" />
+              <span className="expense-filter-button skeleton-expense-filter">
+                <Skeleton className="skeleton-icon" />
+              </span>
+              <div className="search-box expense-search-box">
+                <Skeleton />
+              </div>
+              <Skeleton className="skeleton-action expense-add-button" />
             </div>
-            <div className="skeleton-expense-list">
-              {Array.from({ length: 4 }, (_, index) => (
-                <div className="skeleton-expense-row" key={index}>
-                  <Skeleton />
-                  <Skeleton />
-                  <Skeleton />
-                </div>
-              ))}
-            </div>
+            <ExpenseHistorySkeleton />
           </article>
         </aside>
       </div>

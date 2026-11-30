@@ -1,5 +1,6 @@
 import IncomeLayout from '../layout/income-layout';
 import { LoadingSkeleton, ChartSkeleton } from '../components/loading-skeleton';
+import IncomeHistorySkeleton from '../components/income-history-skeleton';
 import '../components/income-stats.css';
 import '../components/income-balances.css';
 import '../components/income-action-card.css';
@@ -23,7 +24,10 @@ export default function IncomeSkeleton() {
             {[0, 1].map((index) => (
               <div className="income-chart-slot" key={index}>
                 <article className="card income-chart">
-                  <LoadingSkeleton style={{ height: 20, width: '50%' }} />
+                  <div className="income-chart-heading">
+                    <LoadingSkeleton className="skeleton-heading" />
+                    <LoadingSkeleton className="skeleton-icon" />
+                  </div>
                   <ChartSkeleton />
                 </article>
               </div>
@@ -46,8 +50,11 @@ export default function IncomeSkeleton() {
           <div className="income-action-cards">
             {[0, 1].map((index) => (
               <article className="card income-actions" key={index}>
-                <LoadingSkeleton style={{ height: 44, flexShrink: 0 }} />
-                <LoadingSkeleton style={{ flex: 1, minHeight: 0 }} />
+                <div className="income-action-heading">
+                  <LoadingSkeleton className="skeleton-heading" />
+                  <LoadingSkeleton className="skeleton-action" />
+                </div>
+                <IncomeHistorySkeleton />
               </article>
             ))}
           </div>

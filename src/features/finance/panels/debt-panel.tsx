@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { FontAwesomeIcon as Icon } from '@fortawesome/react-fontawesome';
 import DebtHistory from './debt-history';
+import DebtHistoryCard from './debt-history-card';
 import {
   faPlus,
   faArrowTrendUp,
@@ -118,7 +119,7 @@ export default function DebtPanel({
     </div>
   );
   const history = (
-    <article className="card compact-debt-card">
+    <DebtHistoryCard>
       <DebtHistory
         data={data}
         ready={ready}
@@ -127,7 +128,7 @@ export default function DebtPanel({
         onDelete={onDelete}
         onSettle={onSettle}
       />
-    </article>
+    </DebtHistoryCard>
   );
   return (
     <section

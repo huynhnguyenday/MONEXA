@@ -3,7 +3,11 @@ import type { ReactNode } from 'react';
 import { format } from 'date-fns';
 import { useWorkspaceCarousel } from '../hooks/use-workspace-carousel';
 import type { FinanceData } from '../model';
-import { ChartSkeleton, LoadingSkeleton } from '../components/loading-skeleton';
+import {
+  ChartSkeleton,
+  LoadingSkeleton,
+  MonthPickerSkeleton,
+} from '../components/loading-skeleton';
 import DebtCalendar from './debt-calendar';
 import DebtDailyChart from '../charts/debt-daily-chart';
 import './category-panel.css';
@@ -67,8 +71,13 @@ export default function DebtCalendarLayout({
           {(['receivable', 'payable'] as const).map((direction) => (
             <div className={`debt-daily-pane debt-${direction}-pane`} key={direction}>
               {loading ? (
-                <article className="card category-chart-panel">
-                  <LoadingSkeleton className="skeleton-heading" />
+                <article className="card category-chart-panel debt-daily-chart">
+                  <div className="category-chart-toolbar">
+                    <h2>
+                      <LoadingSkeleton className="skeleton-heading" />
+                    </h2>
+                    <MonthPickerSkeleton />
+                  </div>
                   <ChartSkeleton />
                 </article>
               ) : (

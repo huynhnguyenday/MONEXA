@@ -15,6 +15,7 @@ import {
   Filler,
   Tooltip,
   type ChartOptions,
+  type ScriptableContext,
 } from 'chart.js';
 import { dateKey, money, type getStatistics } from '../model';
 import './finance-charts.css';
@@ -214,7 +215,20 @@ export default function Charts({ stats }: { stats: ReturnType<typeof getStatisti
                   label: 'Chi tiêu',
                   data: daily,
                   borderColor: '#1d4ed8',
-                  backgroundColor: '#1d4ed814',
+                  backgroundColor: ({ chart }: ScriptableContext<'line'>) => {
+                    const { ctx, chartArea } = chart;
+                    if (!chartArea) return 'rgba(29, 78, 216, 0)';
+                    const gradient = ctx.createLinearGradient(
+                      0,
+                      chartArea.top,
+                      0,
+                      chartArea.bottom,
+                    );
+                    gradient.addColorStop(0, 'rgba(29, 78, 216, 0.18)');
+                    gradient.addColorStop(0.6, 'rgba(29, 78, 216, 0.06)');
+                    gradient.addColorStop(1, 'rgba(29, 78, 216, 0)');
+                    return gradient;
+                  },
                   borderWidth: 2,
                   pointRadius: 2,
                   pointHoverRadius: 5,

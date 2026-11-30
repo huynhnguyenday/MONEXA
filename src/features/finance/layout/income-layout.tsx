@@ -20,7 +20,8 @@ export default function IncomeLayout({
   const view = carousel.active === 0 ? 'analytics' : 'management';
   return (
     <section
-      className={`income-panel workspace-swipe income-view-${view}`}
+      className={`income-panel workspace-swipe income-view-${view}${loading ? ' finance-skeleton income-skeleton' : ''}`}
+      aria-busy={loading || undefined}
       role={loading ? 'status' : undefined}
       aria-label={loading ? 'Đang tải thu nhập và phân bổ' : 'Thu nhập và phân bổ'}
     >

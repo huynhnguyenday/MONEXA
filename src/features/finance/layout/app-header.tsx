@@ -87,16 +87,18 @@ export default function AppHeader({
             >
               <Icon icon={faCalendarDays} aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              className="debt-chart-tab"
-              aria-label="Biểu đồ công nợ"
-              title="Biểu đồ công nợ"
-              aria-pressed={debtView === 'calendar' && debtPage === 1}
-              onClick={() => onDebtPageChange(1)}
-            >
-              <Icon icon={faChartLine} aria-hidden="true" />
-            </button>
+            {mobile && (
+              <button
+                type="button"
+                className="debt-chart-tab"
+                aria-label="Biểu đồ công nợ"
+                title="Biểu đồ công nợ"
+                aria-pressed={debtView === 'calendar' && debtPage === 1}
+                onClick={() => onDebtPageChange(1)}
+              >
+                <Icon icon={faChartLine} aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               aria-label="Lịch sử công nợ"

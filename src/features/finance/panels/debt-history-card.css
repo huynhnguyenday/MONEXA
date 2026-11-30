@@ -1,0 +1,19 @@
+.debt-history-card-desktop {
+  background: #fff;
+  border: 1px solid #dbe4f0;
+}
+.debt-history-card-mobile {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  padding: 12px 15px !important;
+  gap: 10px;
+  background: var(--bg);
+}
+@media (max-width: 600px) {
+  .debt-history-card-mobile {
+    padding: 10px !important;
+  }
+}
