@@ -9,15 +9,16 @@ export function useIncomeSummary(data: FinanceData, month: string) {
     const sum = (items: { amount: number }[]) =>
       items.reduce((total, entry) => total + entry.amount, 0);
     const inMonth = (entry: { occurredAt: string }) => dateKey(entry.occurredAt).startsWith(month);
+    const balances = calculateFunds(data);
     return {
-      balances: calculateFunds(data),
+      balances,
       statistics: {
         year,
         annualIncome: sum(received.filter((entry) => dateKey(entry.occurredAt).startsWith(year))),
         monthlyIncome: sum(received.filter(inMonth)),
         totalMother: sum(data.familySupports),
         mother: sum(data.familySupports.filter(inMonth)),
-        totalSavings: sum(data.fundTransfers.filter((entry) => entry.toFundId === 'savings')),
+        totalSavings: balances.savings.total,
         savingsIn: sum(
           data.fundTransfers.filter((entry) => entry.toFundId === 'savings' && inMonth(entry)),
         ),

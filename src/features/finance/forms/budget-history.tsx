@@ -6,6 +6,7 @@ import { FontAwesomeIcon as Icon } from '@fortawesome/react-fontawesome';
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import type { FormProps } from './types';
 import { budgetMonth, dateKey, money } from '../model';
+import { getBudgetHistory } from '../budget-history';
 import './budget-history.css';
 import { useHistoryWindow } from '../hooks/use-history-window';
 import HistoryEnd from '../components/history-end';
@@ -14,13 +15,7 @@ import { useConfirmation } from '../hooks/use-confirmation';
 
 export function BudgetHistory({ data, save, busy, done, month }: FormProps & { month: string }) {
   const { confirm, confirmation } = useConfirmation();
-  const entries = useMemo(
-    () =>
-      data.budgets
-        .filter((entry) => budgetMonth(entry) === month)
-        .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt)),
-    [data.budgets, month],
-  );
+  const entries = useMemo(() => getBudgetHistory(data, month), [data, month]);
   const { viewportRef, endRef, visibleCount, hasMore } = useHistoryWindow(
     entries.length,
     month,
@@ -49,44 +44,66 @@ export function BudgetHistory({ data, save, busy, done, month }: FormProps & { m
               {dayEntries.map((entry) => (
                 <li key={entry.id} className="budget-history-entry">
                   <time dateTime={entry.recordedAt}>
-                    {format(new Date(entry.recordedAt), 'HH:mm', { locale: vi })}
+                    {entry.carryoverFrom
+                      ? '00:00'
+                      : format(new Date(entry.recordedAt), 'HH:mm', { locale: vi })}
                   </time>
                   <div className="budget-history-amounts">
-                    {entry.cash > 0 && (
+                    {entry.carryoverFrom && (
+                      <span>
+                        Chuyển dư tháng {entry.carryoverFrom.slice(5)}/
+                        {entry.carryoverFrom.slice(0, 4)}
+                      </span>
+                    )}
+                    {entry.cash !== 0 && (
                       <strong className="cash-history">
-                        Tiền mặt <span>+{money(entry.cash)}</span>
+                        Tiền mặt{' '}
+                        <span>
+                          {entry.cash > 0 ? '+' : ''}
+                          {money(entry.cash)}
+                        </span>
                       </strong>
                     )}
-                    {entry.bank > 0 && (
+                    {entry.bank !== 0 && (
                       <strong className="bank-history">
-                        Chuyển khoản <span>+{money(entry.bank)}</span>
+                        Chuyển khoản{' '}
+                        <span>
+                          {entry.bank > 0 ? '+' : ''}
+                          {money(entry.bank)}
+                        </span>
                       </strong>
                     )}
                   </div>
                   <div className="budget-history-actions">
-                    <button
-                      type="button"
-                      className="button secondary budget-delete"
-                      disabled={busy || !!entry.transferId}
-                      aria-label={`Xóa khoản thu ${money(entry.cash + entry.bank)}`}
-                      title={
-                        entry.transferId ? 'Chỉnh tại Thu nhập & phân bổ' : 'Xóa khoản ngân sách cũ'
-                      }
-                      onClick={async () => {
-                        if (
-                          busy ||
-                          !(await confirm(`Xóa khoản ngân sách ${money(entry.cash + entry.bank)}?`))
-                        )
-                          return;
-                        const budgets = data.budgets.filter((item) => item.id !== entry.id);
-                        const budget = budgets
-                          .filter((item) => budgetMonth(item) === month)
-                          .reduce((sum, item) => sum + item.cash + item.bank, 0);
-                        if (await save({ ...data, budget, budgets })) done();
-                      }}
-                    >
-                      {busy ? <LoadingSpinner /> : <Icon icon={faTrashCan} />}
-                    </button>
+                    {!entry.carryoverFrom && (
+                      <button
+                        type="button"
+                        className="button secondary budget-delete"
+                        disabled={busy || !!entry.transferId}
+                        aria-label={`Xóa khoản thu ${money(entry.cash + entry.bank)}`}
+                        title={
+                          entry.transferId
+                            ? 'Chỉnh tại Thu nhập & phân bổ'
+                            : 'Xóa khoản ngân sách cũ'
+                        }
+                        onClick={async () => {
+                          if (
+                            busy ||
+                            !(await confirm(
+                              `Xóa khoản ngân sách ${money(entry.cash + entry.bank)}?`,
+                            ))
+                          )
+                            return;
+                          const budgets = data.budgets.filter((item) => item.id !== entry.id);
+                          const budget = budgets
+                            .filter((item) => budgetMonth(item) === month)
+                            .reduce((sum, item) => sum + item.cash + item.bank, 0);
+                          if (await save({ ...data, budget, budgets })) done();
+                        }}
+                      >
+                        {busy ? <LoadingSpinner /> : <Icon icon={faTrashCan} />}
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}

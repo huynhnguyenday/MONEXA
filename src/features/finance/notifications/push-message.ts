@@ -3,24 +3,33 @@ import type { PushMessage } from './push-sender';
 
 type DebtDetails = { title: string; sourceName?: string; amount: number; dueDate: string };
 
-/** Group by immutable source ID, never by its editable display name. */
+/** One summary per due date; deduplicate sources by immutable ID. */
 export function groupedDebtPushMessage(
   debts: readonly (DebtDetails & { debtSourceId?: string })[],
   tag: string,
   test = false,
   now = new Date(),
 ): PushMessage {
-  const sources = new Map<string, DebtDetails>();
-  for (const debt of debts) {
-    const key = JSON.stringify([debt.dueDate, debt.debtSourceId ?? null]);
-    const previous = sources.get(key);
-    if (previous) previous.amount += debt.amount;
-    else sources.set(key, { ...debt });
-  }
   return {
     title: test ? 'MONEXA · Thông báo thử' : 'MONEXA · Nhắc hạn công nợ',
-    body: [...sources.values()]
-      .map((debt) => debtPushMessage(debt, tag, test, now).body)
+    body: debtsByDueDate(debts)
+      .map((group) => {
+        const sources = new Map<string, string>();
+        for (const debt of group) {
+          const name = debt.sourceName?.trim() || debt.title;
+          sources.set(debt.debtSourceId ?? name, name);
+        }
+        return debtMessageBody(
+          {
+            title: '',
+            sourceName: [...sources.values()].join(', '),
+            amount: group.reduce((total, debt) => total + debt.amount, 0),
+            dueDate: group[0].dueDate,
+          },
+          now,
+          'Tổng số tiền',
+        );
+      })
       .join('\n'),
     tag,
   };
@@ -42,6 +51,14 @@ export function debtPushMessage(
   test = false,
   now = new Date(),
 ): PushMessage {
+  return {
+    title: test ? 'MONEXA · Thông báo thử' : 'MONEXA · Nhắc hạn công nợ',
+    body: debtMessageBody(debt, now, 'Số tiền'),
+    tag,
+  };
+}
+
+function debtMessageBody(debt: DebtDetails, now: Date, amountLabel: string): string {
   const days = Math.round((Date.parse(debt.dueDate) - Date.parse(dateKey(now))) / 86400000);
   const deadline =
     days === 0
@@ -49,9 +66,5 @@ export function debtPushMessage(
       : days > 0
         ? `đến hạn trong ${days} ngày nữa`
         : `đã quá hạn ${-days} ngày`;
-  return {
-    title: test ? 'MONEXA · Thông báo thử' : 'MONEXA · Nhắc hạn công nợ',
-    body: `Thanh toán cho ${debt.sourceName?.trim() || debt.title} ${deadline}. Số tiền ${new Intl.NumberFormat('vi-VN').format(debt.amount)} đồng.`,
-    tag,
-  };
+  return `Thanh toán cho ${debt.sourceName?.trim() || debt.title} ${deadline}. ${amountLabel} ${new Intl.NumberFormat('vi-VN').format(debt.amount)} đồng.`;
 }

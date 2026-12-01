@@ -5,6 +5,7 @@ import { Bar, Line } from 'react-chartjs-2';
 import { useCallback, useEffect, useState } from 'react';
 import ExpenseChartTooltip, { type ExpenseChartSelection } from './expense-chart-tooltip';
 import { inspectionEvents } from './chart-inspection';
+import { dailyAreaFill } from './daily-area-fill';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -12,23 +13,13 @@ import {
   LineElement,
   PointElement,
   BarElement,
-  Filler,
   Tooltip,
   type ChartOptions,
-  type ScriptableContext,
 } from 'chart.js';
 import { dateKey, money, type getStatistics } from '../model';
 import './finance-charts.css';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  LineElement,
-  PointElement,
-  BarElement,
-  Filler,
-  Tooltip,
-);
+ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, BarElement, Tooltip);
 
 const axisMoney = (value: string | number) =>
   Number(value) >= 1_000_000
@@ -205,6 +196,7 @@ export default function Charts({ stats }: { stats: ReturnType<typeof getStatisti
         </div>
         <div className="chart">
           <Line
+            plugins={[dailyAreaFill]}
             role="img"
             aria-label={description}
             options={dailyOptions}
@@ -215,26 +207,12 @@ export default function Charts({ stats }: { stats: ReturnType<typeof getStatisti
                   label: 'Chi tiêu',
                   data: daily,
                   borderColor: '#1d4ed8',
-                  backgroundColor: ({ chart }: ScriptableContext<'line'>) => {
-                    const { ctx, chartArea } = chart;
-                    if (!chartArea) return 'rgba(29, 78, 216, 0)';
-                    const gradient = ctx.createLinearGradient(
-                      0,
-                      chartArea.top,
-                      0,
-                      chartArea.bottom,
-                    );
-                    gradient.addColorStop(0, 'rgba(29, 78, 216, 0.18)');
-                    gradient.addColorStop(0.6, 'rgba(29, 78, 216, 0.06)');
-                    gradient.addColorStop(1, 'rgba(29, 78, 216, 0)');
-                    return gradient;
-                  },
                   borderWidth: 2,
                   pointRadius: 2,
                   pointHoverRadius: 5,
                   pointHitRadius: 12,
                   pointBackgroundColor: '#1d4ed8',
-                  fill: true,
+                  fill: false,
                   cubicInterpolationMode: 'monotone',
                 },
               ],
